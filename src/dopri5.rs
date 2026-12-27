@@ -489,9 +489,10 @@ where
                 }
             }
 
-            // Ensure the last point is added if it's within floating point error of x_end.
-            if (self.xd - self.x_end).abs() < dense_output::endpoint_tolerance(self.x0, self.x_end)
-            {
+            // Ensure the last point is added if it's within floating point error of x_end. The
+            // integration must have reached x_end, otherwise the interpolant would be extrapolated.
+            let tol = dense_output::endpoint_tolerance(self.x0, self.x_end);
+            if (self.x - self.x_end).abs() < tol && (self.xd - self.x_end).abs() < tol {
                 let theta = (self.x_end - self.x_old) / self.h_old;
                 let theta1 = T::one() - theta;
                 let y_out = self.compute_y_out(theta, theta1);
