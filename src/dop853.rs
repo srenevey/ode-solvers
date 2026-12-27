@@ -380,8 +380,14 @@ where
 
                 // Stiffness detection
                 if self.stats.accepted_steps.is_multiple_of(self.n_stiff) || iasti > 0 {
-                    let num = T::from((&k[3] - &k[2]).dot(&(&k[3] - &k[2]))).unwrap();
-                    let den = T::from((&k[4] - &y_next).dot(&(&k[4] - &y_next))).unwrap();
+                    let num = {
+                        let delta_k = &k[3] - &k[2];
+                        T::from(delta_k.dot(&delta_k)).unwrap()
+                    };
+                    let den = {
+                        let delta_y = &k[4] - &y_next;
+                        T::from(delta_y.dot(&delta_y)).unwrap()
+                    };
                     let h_lamb = if den > T::zero() {
                         self.h * (num / den).sqrt()
                     } else {
