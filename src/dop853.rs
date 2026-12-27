@@ -37,6 +37,7 @@ where
     x_old: T,
     x_end: T,
     xd: T,
+    n_xd: usize,
     dx: T,
     y: V,
     rtol: T,
@@ -80,6 +81,7 @@ where
             x,
             x0: x,
             xd: x,
+            n_xd: 0,
             dx,
             x_old: x,
             x_end,
@@ -155,6 +157,7 @@ where
             x,
             x0: x,
             xd: x,
+            n_xd: 0,
             dx,
             x_old: x,
             x_end,
@@ -523,7 +526,7 @@ where
         if self.out_type == OutputType::Dense {
             if (self.xd - self.x0).abs() < T::from(f64::EPSILON).unwrap() {
                 self.results.push(self.x0, self.y.clone());
-                self.xd += self.dx;
+                self.advance_xd();
             } else {
                 while self.xd.abs() <= self.x.abs() {
                     if self.x_old.abs() <= self.xd.abs() && self.x.abs() >= self.xd.abs() {
@@ -531,22 +534,31 @@ where
                         let theta1 = T::one() - theta;
                         let y_out = self.compute_y_out(theta, theta1);
                         self.results.push(self.xd, y_out);
-                        self.xd += self.dx;
+                        self.advance_xd();
                     }
                 }
 
                 // Ensure the last point is added if it's within floating point error of x_end.
-                if (self.xd - self.x_end).abs() < dense_output::endpoint_tolerance() {
+                if (self.xd - self.x_end).abs()
+                    < dense_output::endpoint_tolerance(self.x0, self.x_end)
+                {
                     let theta = (self.x_end - self.x_old) / self.h_old;
                     let theta1 = T::one() - theta;
                     let y_out = self.compute_y_out(theta, theta1);
                     self.results.push(self.x_end, y_out);
-                    self.xd += self.dx;
+                    self.advance_xd();
                 }
             }
         } else {
             self.results.push(self.x, y_next.clone());
         }
+    }
+
+    /// Moves to the next dense output point. Computed from the index since repeatedly adding `dx`
+    /// accumulates round-off errors.
+    fn advance_xd(&mut self) {
+        self.n_xd += 1;
+        self.xd = self.x0 + T::from(self.n_xd).unwrap() * self.dx;
     }
 
     /// Computes the value of y for given theta and theta1 values.

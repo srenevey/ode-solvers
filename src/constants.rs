@@ -47,8 +47,12 @@ pub mod initial_step {
 pub mod dense_output {
     use super::FloatNumber;
 
-    /// Floating point tolerance for endpoint detection
-    pub fn endpoint_tolerance<T: FloatNumber>() -> T {
-        T::from(1.0e-9).unwrap()
+    /// Floating point tolerance for endpoint detection.
+    ///
+    /// Output points are computed as `x0 + i * dx`, so their round-off is a few ulps of the
+    /// largest abscissa, regardless of the number of points.
+    pub fn endpoint_tolerance<T: FloatNumber>(x0: T, x_end: T) -> T {
+        let round_off = T::from(10.0).unwrap() * T::epsilon() * x0.abs().max(x_end.abs());
+        round_off.max(T::from(1.0e-9).unwrap())
     }
 }

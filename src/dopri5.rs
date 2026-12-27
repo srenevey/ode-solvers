@@ -34,9 +34,11 @@ where
 {
     f: F,
     x: T,
+    x0: T,
     x_old: T,
     x_end: T,
     xd: T,
+    n_xd: usize,
     dx: T,
     y: V,
     rtol: T,
@@ -78,7 +80,9 @@ where
         Self {
             f,
             x,
+            x0: x,
             xd: x,
+            n_xd: 0,
             dx,
             x_old: x,
             x_end,
@@ -149,7 +153,9 @@ where
         Self {
             f,
             x,
+            x0: x,
             xd: x,
+            n_xd: 0,
             x_old: T::zero(),
             x_end,
             dx,
@@ -466,7 +472,7 @@ where
                     let theta1 = T::one() - theta;
                     let y_out = self.compute_y_out(theta, theta1);
                     self.results.push(self.xd, y_out);
-                    self.xd += self.dx;
+                    self.advance_xd();
                 }
 
                 if self
@@ -478,12 +484,13 @@ where
             }
 
             // Ensure the last point is added if it's within floating point error of x_end.
-            if (self.xd - self.x_end).abs() < dense_output::endpoint_tolerance() {
+            if (self.xd - self.x_end).abs() < dense_output::endpoint_tolerance(self.x0, self.x_end)
+            {
                 let theta = (self.x_end - self.x_old) / self.h_old;
                 let theta1 = T::one() - theta;
                 let y_out = self.compute_y_out(theta, theta1);
                 self.results.push(self.x_end, y_out);
-                self.xd += self.dx;
+                self.advance_xd();
             }
         } else {
             self.results.push(self.x, y_next)
@@ -493,6 +500,13 @@ where
         if let Some(output) = continuous_output_model.as_deref_mut() {
             output.add_interval(self.x.abs(), self.rcont.to_vec(), self.h_old);
         }
+    }
+
+    /// Moves to the next dense output point. Computed from the index since repeatedly adding `dx`
+    /// accumulates round-off errors.
+    fn advance_xd(&mut self) {
+        self.n_xd += 1;
+        self.xd = self.x0 + T::from(self.n_xd).unwrap() * self.dx;
     }
 
     /// Computes the value of y for given theta and theta1 values.
