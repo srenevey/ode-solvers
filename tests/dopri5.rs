@@ -130,6 +130,37 @@ fn test_dopri5_with_continuous_output_model_and_stopping_condition() {
     }
 }
 
+struct Decay;
+
+impl System<f64, State> for Decay {
+    fn system(&self, _t: Time, y: &State, dy: &mut State) {
+        dy[0] = -y[0];
+    }
+}
+
+#[test]
+fn test_continuous_output_model_in_any_direction() {
+    for (x0, x_end) in [(-5.0, 0.0), (-1.0, 1.0), (0.0, -5.0), (5.0, 0.0)] {
+        let mut stepper = Dopri5::new(Decay, x0, x_end, 0.1, State::new(1.0), 1e-10, 1e-10);
+        let mut model = ContinuousOutputModel::default();
+        stepper
+            .integrate_with_continuous_output_model(&mut model)
+            .unwrap();
+
+        let (lower, upper) = model.bounds();
+        assert_relative_eq!(lower, x0.min(x_end), epsilon = 1e-12);
+        assert_relative_eq!(upper, x0.max(x_end), epsilon = 1e-12);
+        assert!(model.evaluate(lower - 1e-4).is_none());
+        assert!(model.evaluate(upper + 1e-4).is_none());
+
+        for i in 0..=100 {
+            let x = (lower + (upper - lower) * i as f64 / 100.0).min(upper);
+            let y = model.evaluate(x).unwrap();
+            assert_relative_eq!(y[0], (x0 - x).exp(), max_relative = 1e-7, epsilon = 1e-8);
+        }
+    }
+}
+
 /// Evaluates the analytic solution of the ODE at the given time.
 fn analytic_solution(t: Time) -> State {
     State::new(-(t.powi(3) + 1.0).ln())

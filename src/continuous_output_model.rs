@@ -1,4 +1,4 @@
-use crate::dop_shared::FloatNumber;
+use crate::dop_shared::{FloatNumber, sign};
 use nalgebra::allocator::Allocator;
 use nalgebra::{DefaultAllocator, Dim, OVector};
 use serde::{Deserialize, Serialize};
@@ -57,13 +57,13 @@ where
 
     /// Returns the lower and upper bounds of the continuous output model validity range.
     pub fn bounds(&self) -> (T, T) {
-        (
-            self.lower_bound,
-            self.breakpoints[self.breakpoints.len() - 1],
-        )
+        let start = self.lower_bound;
+        let end = self.breakpoints[self.breakpoints.len() - 1];
+        (start.min(end), start.max(end))
     }
 
-    /// Sets the lower bound of the continuous output.
+    /// Sets the value at which the integration starts. This is the upper bound of the validity range
+    /// when integrating backward.
     pub(crate) fn set_lower_bound(&mut self, lower_bound: T) {
         self.lower_bound = lower_bound;
     }
@@ -84,13 +84,15 @@ where
 
     /// Returns the index of the interval containing x.
     fn get_interval_index(&self, x: T) -> Option<usize> {
-        if x < self.lower_bound {
+        // Breakpoints are in decreasing order when integrating backward
+        let direction = sign(T::one(), self.intervals.first()?.step_size);
+        if (x - self.lower_bound) * direction < T::zero() {
             return None;
         }
 
         match self
             .breakpoints
-            .binary_search_by(|probe| probe.partial_cmp(&x).unwrap())
+            .binary_search_by(|probe| (*probe * direction).partial_cmp(&(x * direction)).unwrap())
         {
             Ok(index) => Some(index),
             Err(index) => {
