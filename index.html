@@ -136,7 +136,7 @@
 <h2 id="installation">Installation</h2>
 <p>To start using the crate in your project, add the following dependency in your project's Cargo.toml file:</p>
 <pre><code class="language-rust">[dependencies]
-ode_solvers = &quot;0.6.x&quot;
+ode_solvers = &quot;0.6.3&quot;
 </code></pre>
 <p>Then, in your main file, add</p>
 <pre><code class="language-rust">use ode_solvers::*;
@@ -155,7 +155,7 @@ ode_solvers = &quot;0.6.x&quot;
 <p>The system of first order ODEs must be defined in the <code>system</code> method of the <code>System&lt;T, V&gt;</code> trait. Typically, this trait is defined for a structure containing some parameters of the model. The signature of the <code>System&lt;T, V&gt;</code> trait is:</p>
 <pre><code class="language-rust">pub trait System&lt;T, V&gt; {
     fn system(&amp;self, x: T, y: &amp;V, dy: &amp;mut V);
-    fn solout(&amp;self, _x: T, _y: &amp;V, _dy: &amp;V) -&gt; bool {
+    fn solout(&amp;mut self, _x: T, _y: &amp;V, _dy: &amp;V) -&gt; bool {
         false
     }
 }
@@ -210,6 +210,9 @@ ode_solvers = &quot;0.6.x&quot;
 <p>Then, a structure is created using the <code>new</code> or the <code>from_param</code> method of the corresponding struct. Refer to the <a href="https://docs.rs/ode_solvers">API documentation</a> for a description of the input arguments.</p>
 <pre><code class="language-rust">let mut stepper = Dopri5::new(system, x0, x_end, dx, y0, rtol, atol);
 </code></pre>
+<p>The system can be integrated backward by choosing <code>x_end</code> smaller than <code>x0</code>. By default, Dopri5 and Dop853 return the solution every <code>dx</code> (dense output). To get the solution at each integration step instead, select the sparse output before integrating:</p>
+<pre><code class="language-rust">stepper.set_output(OutputType::Sparse);
+</code></pre>
 <p>The system is integrated using</p>
 <pre><code class="language-rust">let res = stepper.integrate();
 </code></pre>
@@ -219,7 +222,9 @@ let y_out = stepper.y_out();
 </code></pre>
 <h2 id="continuous-output-model">Continuous Output Model</h2>
 <p>A continuous output model can be built when solving a system with Dopri5</p>
-<pre><code class="language-rust">let mut stepper = Dopri5::new(system, x0, x_end, dx, y0, rtol, atol);
+<pre><code class="language-rust">use ode_solvers::continuous_output_model::ContinuousOutputModel;
+
+let mut stepper = Dopri5::new(system, x0, x_end, dx, y0, rtol, atol);
 let mut continuous_output_model = ContinuousOutputModel::default();
 let res = stepper.integrate_with_continuous_output_model(&amp;mut continuous_output_model);
 </code></pre>
@@ -378,5 +383,5 @@ let res = stepper.integrate_with_continuous_output_model(&amp;mut continuous_out
 
 <!--
 MkDocs version : 1.3.1
-Build Date UTC : 2025-03-04 05:08:43.492688+00:00
+Build Date UTC : 2026-12-27 23:14:09.366791+00:00
 -->

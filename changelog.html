@@ -105,6 +105,23 @@
 
 <h2 id="changelog">Changelog</h2>
 <ul>
+<li>0.6.3<ul>
+<li>Fix incorrect Dop853 results for systems that depend on the independent variable.</li>
+<li>Fix dense output of Dopri5 and Dop853 omitting the last point, or returning a wrong value there when <code>dx</code> spans several integration steps.</li>
+<li>Fix dense output when integrating towards or across zero, which could panic (Dopri5) or hang (Dop853).</li>
+<li>Fix the continuous output model for negative values of the independent variable and backward integration. <code>bounds()</code> always returns (lower, upper).</li>
+<li>Dense output points always move towards <code>x_end</code>, whatever the sign of <code>dx</code>.</li>
+<li>Reduce the number of allocations in the stiffness checks.</li>
+<li>Update the <code>thiserror</code> and <code>serde</code> dependencies.</li>
+</ul>
+</li>
+<li>0.6.2<ul>
+<li>Add <code>set_output</code> to Dopri5 and Dop853 to select the output type.</li>
+<li>Fix sparse output of Dop853 always returning the initial value of the independent variable.</li>
+<li>Update <code>nalgebra</code> to 0.34.</li>
+<li>Update to Rust 2024 edition.</li>
+</ul>
+</li>
 <li>0.6.1<ul>
 <li>Fix Butcher tableau coefficient for Dopri5.</li>
 <li>Add OutputType::Continuous variant to be used with the continuous output model.</li>
