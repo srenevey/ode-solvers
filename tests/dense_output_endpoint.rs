@@ -1,4 +1,5 @@
-//! Dense output must contain every grid point up to and including x_end.
+//! Dense output must contain every grid point up to and including x_end, with accurate values even
+//! when dx spans several integration steps.
 
 use ode_solvers::{Dop853, Dopri5, System, Vector1};
 
@@ -73,4 +74,37 @@ fn nonzero_start_reaches_x_end() {
     check_grid!(Dop853, f32, 1000.0, 1001.0, 10);
     check_grid!(Dopri5, f64, 1000.0, 1001.0, 100_000);
     check_grid!(Dop853, f64, 1000.0, 1001.0, 100_000);
+}
+
+macro_rules! check_values {
+    ($solver:ident) => {
+        for x_end in [5.0_f64, -5.0] {
+            for n in [1, 2, 5, 500] {
+                let dx = x_end / n as f64;
+                let y0 = Vector1::new(1.0);
+                let mut stepper = $solver::new(Decay, 0.0, x_end, dx, y0, 1.0e-8, 1.0e-8);
+                stepper.integrate().unwrap();
+
+                assert_eq!(stepper.x_out().len(), n + 1);
+                for (x, y) in stepper.x_out().iter().zip(stepper.y_out()) {
+                    let exact = (-x).exp();
+                    assert!(
+                        (y[0] - exact).abs() < 1.0e-7 * exact.max(1.0),
+                        "x_end={x_end} dx={dx}: y({x}) = {}, expected {exact}",
+                        y[0]
+                    );
+                }
+            }
+        }
+    };
+}
+
+#[test]
+fn dopri5_values_match_exact_solution() {
+    check_values!(Dopri5);
+}
+
+#[test]
+fn dop853_values_match_exact_solution() {
+    check_values!(Dop853);
 }
