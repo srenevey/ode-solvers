@@ -108,3 +108,49 @@ fn dopri5_values_match_exact_solution() {
 fn dop853_values_match_exact_solution() {
     check_values!(Dop853);
 }
+
+macro_rules! check_direction {
+    ($solver:ident) => {
+        for (x0, x_end) in [
+            (-10.0_f64, 0.0),
+            (-5.0, -1.0),
+            (-1.0, 1.0),
+            (1.0, 0.0),
+            (5.0, 1.0),
+            (1.0, -1.0),
+        ] {
+            for n in [1, 10, 500] {
+                // The points move towards x_end whatever the sign of dx
+                for dx in [(x_end - x0) / n as f64, (x0 - x_end) / n as f64] {
+                    let y0 = Vector1::new(1.0);
+                    let mut stepper = $solver::new(Decay, x0, x_end, dx, y0, 1.0e-8, 1.0e-8);
+                    stepper.integrate().unwrap();
+
+                    let case = format!("[{x0}, {x_end}] dx={dx}");
+                    let x_out = stepper.x_out();
+                    assert_eq!(x_out.len(), n + 1, "{case}");
+                    assert_eq!(x_out[0], x0, "{case}");
+                    assert!((x_out[n] - x_end).abs() < 1.0e-12, "{case}");
+                    for (x, y) in x_out.iter().zip(stepper.y_out()) {
+                        let exact = (x0 - x).exp();
+                        assert!(
+                            (y[0] - exact).abs() < 1.0e-7 * exact.max(1.0),
+                            "{case}: y({x}) = {}, expected {exact}",
+                            y[0]
+                        );
+                    }
+                }
+            }
+        }
+    };
+}
+
+#[test]
+fn dopri5_integrates_in_any_direction() {
+    check_direction!(Dopri5);
+}
+
+#[test]
+fn dop853_integrates_in_any_direction() {
+    check_direction!(Dop853);
+}

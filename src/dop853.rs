@@ -534,8 +534,9 @@ where
                 self.results.push(self.x0, self.y.clone());
                 self.advance_xd();
             } else {
-                while self.xd.abs() <= self.x.abs() {
-                    if self.x_old.abs() <= self.xd.abs() && self.x.abs() >= self.xd.abs() {
+                let posneg = sign(T::one(), self.x_end - self.x0);
+                while (self.xd - self.x) * posneg <= T::zero() {
+                    if (self.x_old - self.xd) * posneg <= T::zero() {
                         let theta = (self.xd - self.x_old) / self.h_old;
                         let theta1 = T::one() - theta;
                         let y_out = self.compute_y_out(theta, theta1);
@@ -561,10 +562,11 @@ where
     }
 
     /// Moves to the next dense output point. Computed from the index since repeatedly adding `dx`
-    /// accumulates round-off errors.
+    /// accumulates round-off errors. Points always move towards `x_end`, whatever the sign of `dx`.
     fn advance_xd(&mut self) {
         self.n_xd += 1;
-        self.xd = self.x0 + T::from(self.n_xd).unwrap() * self.dx;
+        let dx = sign(self.dx, self.x_end - self.x0);
+        self.xd = self.x0 + T::from(self.n_xd).unwrap() * dx;
     }
 
     /// Computes the value of y for given theta and theta1 values.
