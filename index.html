@@ -287,11 +287,11 @@ let res = stepper.integrate_with_continuous_output_model(&amp;mut continuous_out
 </table>
 <p>These default values can be overridden by using the method <code>from_param</code>.</p>
 <p>For Dopri5, a 5th order approximation <script type="math/tex">y_1</script> ​and a 4th order approximation <script type="math/tex">\hat{y}_1</script> are constructed using the coefficients of the method. The error estimator is then</p>
-<p><center><script type="math/tex; mode=display">err=\sqrt{\frac{1}{n}\sum_{i=1}^n\frac{y_{1i}-\hat{y}_{1i}}{sc_i}}</script></center></p>
+<p><center><script type="math/tex; mode=display">err=\sqrt{\frac{1}{n}\sum_{i=1}^n\left(\frac{y_{1i}-\hat{y}_{1i}}{sc_i}\right)^2}</script></center></p>
 <p>where <script type="math/tex">n​</script> is the dimension of the system and <script type="math/tex">sc_i</script> is a scale factor given by</p>
 <p><center><script type="math/tex; mode=display">sc_i=a_{tol}+r_{tol}\max{(|y_{0i}|,|y_{1i}|)}</script></center></p>
 <p>For Dop853, an 8th order approximation <script type="math/tex">y_1​</script>, a 5th order approximation <script type="math/tex">\hat{y}_1</script>, and a 3rd order approximation <script type="math/tex">\tilde{y}_1​</script> are constructed using the coefficients of the method. Two error estimators are computed:</p>
-<p><center><script type="math/tex; mode=display">err_{5}=\sqrt{\frac{1}{n}\sum_{i=1}^n\frac{y_{1i}-\hat{y}_{1i}}{sc_i}}</script> &nbsp; and &nbsp;  <script type="math/tex; mode=display">err_{3}=\sqrt{\frac{1}{n}\sum_{i=1}^n\frac{y_{1i}-\tilde{y}_{1i}}{sc_i}}</script></center></p>
+<p><center><script type="math/tex; mode=display">err_{5}=\sqrt{\frac{1}{n}\sum_{i=1}^n\left(\frac{y_{1i}-\hat{y}_{1i}}{sc_i}\right)^2}</script> &nbsp; and &nbsp;  <script type="math/tex; mode=display">err_{3}=\sqrt{\frac{1}{n}\sum_{i=1}^n\left(\frac{y_{1i}-\tilde{y}_{1i}}{sc_i}\right)^2}</script></center></p>
 <p>which are combined into a single error estimator</p>
 <p><center><script type="math/tex; mode=display">err=err_5\frac{err_5}{\sqrt{err_5^2+0.01err_3^2}}</script></center></p>
 <p>For a thorough discussion, see Hairer et al. [1].</p>
@@ -383,5 +383,5 @@ let res = stepper.integrate_with_continuous_output_model(&amp;mut continuous_out
 
 <!--
 MkDocs version : 1.3.1
-Build Date UTC : 2026-12-27 23:14:09.366791+00:00
+Build Date UTC : 2026-12-28 22:04:30.402434+00:00
 -->

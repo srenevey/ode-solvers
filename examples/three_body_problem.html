@@ -132,7 +132,7 @@
 <script type="math/tex; mode=display">d=\left[(x+\mu)^2+y^2+z^2\right]^{\frac{1}{2}}</script>
 </p>
 <p>
-<script type="math/tex; mode=display">r=\left[(x-1+\mu)^2+y^2+z^2\right]</script>
+<script type="math/tex; mode=display">r=\left[(x-1+\mu)^2+y^2+z^2\right]^{\frac{1}{2}}</script>
 </p>
 <p>
 <script type="math/tex">\mu</script> is a parameter of the system. For the Earth-Moon system, <script type="math/tex">\mu=0.0123</script>. Rewriting this system in state space form yields</p>
@@ -152,7 +152,7 @@
 <script type="math/tex; mode=display">\dot{x}_5=-2x_4+x_2-\frac{(1-\mu)x_2}{d^3}-\frac{\mu x_2}{r^3}</script>
 </p>
 <p>
-<script type="math/tex; mode=display">\dot{x}_5=-\frac{(1-\mu)x_3}{d^3}-\frac{\mu x_3}{r^3}</script>
+<script type="math/tex; mode=display">\dot{x}_6=-\frac{(1-\mu)x_3}{d^3}-\frac{\mu x_3}{r^3}</script>
 </p>
 <h2 id="implementation">Implementation</h2>
 <p>The problem is solved using Dop853. The crate is first imported and the modules are brought into scope:</p>
