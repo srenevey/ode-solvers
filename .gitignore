@@ -6,3 +6,4 @@ outputs
 .idea
 Cargo.lock
 .vscode
+book/book

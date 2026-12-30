@@ -13,6 +13,7 @@ keywords = ["ode", "math", "solver", "equations"]
 categories = ["science"]
 
 license = "Apache-2.0"
+exclude = ["book/src/examples/images"]
 
 [dependencies]
 nalgebra = "0.34.1"
