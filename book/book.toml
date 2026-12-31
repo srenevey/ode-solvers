@@ -1,0 +1,15 @@
+[book]
+title = "Ode-solvers"
+authors = ["Sylvain Renevey"]
+description = "Numerical methods to solve ordinary differential equations in Rust"
+language = "en"
+
+[output.html]
+mathjax-support = true
+no-section-label = true
+site-url = "/ode-solvers/"
+git-repository-url = "https://github.com/srenevey/ode-solvers"
+edit-url-template = "https://github.com/srenevey/ode-solvers/edit/main/book/{path}"
+
+[output.html.playground]
+runnable = false

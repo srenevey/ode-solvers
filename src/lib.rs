@@ -23,3 +23,24 @@ pub use rk4::Rk4;
 
 pub use dop_shared::OutputType;
 pub use dop_shared::System;
+
+// Compile the code snippets of the book when running `cargo test`
+#[cfg(doctest)]
+mod book {
+    #[doc = include_str!("../book/src/index.md")]
+    struct Index;
+    #[doc = include_str!("../book/src/guide/defining_a_system.md")]
+    struct DefiningASystem;
+    #[doc = include_str!("../book/src/guide/choosing_a_method.md")]
+    struct ChoosingAMethod;
+    #[doc = include_str!("../book/src/guide/integrating.md")]
+    struct Integrating;
+    #[doc = include_str!("../book/src/guide/stopping_early.md")]
+    struct StoppingEarly;
+    #[doc = include_str!("../book/src/guide/continuous_output.md")]
+    struct ContinuousOutput;
+    #[doc = include_str!("../book/src/examples/kepler_orbit.md")]
+    struct KeplerOrbit;
+    #[doc = include_str!("../book/src/examples/three_body_problem.md")]
+    struct ThreeBodyProblem;
+}
