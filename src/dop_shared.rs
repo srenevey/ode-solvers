@@ -35,7 +35,11 @@ where
     /// System of ordinary differential equations.
     fn system(&self, x: T, y: &V, dy: &mut V);
 
-    /// Stop function called at every successful integration step. The integration is stopped when this function returns true.
+    /// Stop function. The integration is stopped when this function returns true.
+    ///
+    /// It is called at every output point with the dense output, and at every successful integration
+    /// step otherwise. It is not called at the initial point. With the dense output, `dy` is the
+    /// derivative at the end of the integration step that contains the output point.
     fn solout(&mut self, _x: T, _y: &V, _dy: &V) -> bool {
         false
     }

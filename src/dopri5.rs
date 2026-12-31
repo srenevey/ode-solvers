@@ -302,8 +302,11 @@ where
         self.h_old = self.h;
 
         // Save initial values
-        if self.out_type == OutputType::Sparse {
+        if self.out_type != OutputType::Continuous {
             self.results.push(self.x, self.y.clone());
+        }
+        if self.out_type == OutputType::Dense {
+            self.advance_xd();
         }
 
         let mut k = vec![OVector::zeros_generic(rows, cols); 7];
@@ -440,12 +443,7 @@ where
                 self.x += self.h;
                 self.h_old = self.h;
 
-                self.solution_output(y_next, &mut continuous_output_model, &k[0]);
-
-                if self
-                    .f
-                    .solout(self.x, self.results.get().1.last().unwrap(), &k[0])
-                {
+                if self.solution_output(y_next, &mut continuous_output_model, &k[0]) {
                     last = true;
                 }
 
@@ -465,49 +463,48 @@ where
         Ok(self.stats)
     }
 
+    /// Pushes the solution into the output vector, at every output point of the last step if a dense
+    /// output is required. Returns true if the integration must stop.
     fn solution_output(
         &mut self,
         y_next: OVector<T, D>,
         continuous_output_model: &mut Option<&mut ContinuousOutputModel<T, OVector<T, D>>>,
         dy: &OVector<T, D>,
-    ) {
+    ) -> bool {
+        let mut stop = false;
         if self.out_type == OutputType::Dense {
             let posneg = sign(T::one(), self.x_end - self.x0);
-            while (self.xd - self.x) * posneg <= T::zero() {
-                if (self.x_old - self.xd) * posneg <= T::zero() {
-                    let theta = (self.xd - self.x_old) / self.h_old;
-                    let theta1 = T::one() - theta;
-                    let y_out = self.compute_y_out(theta, theta1);
-                    self.results.push(self.xd, y_out);
-                    self.advance_xd();
-                }
-
-                if self
-                    .f
-                    .solout(self.xd, self.results.get().1.last().unwrap(), dy)
-                {
-                    break;
-                }
+            while !stop && (self.xd - self.x) * posneg <= T::zero() {
+                let theta = (self.xd - self.x_old) / self.h_old;
+                let theta1 = T::one() - theta;
+                let y_out = self.compute_y_out(theta, theta1);
+                stop = self.f.solout(self.xd, &y_out, dy);
+                self.results.push(self.xd, y_out);
+                self.advance_xd();
             }
 
             // Ensure the last point is added if it's within floating point error of x_end. The
             // integration must have reached x_end, otherwise the interpolant would be extrapolated.
             let tol = dense_output::endpoint_tolerance(self.x0, self.x_end);
-            if (self.x - self.x_end).abs() < tol && (self.xd - self.x_end).abs() < tol {
+            if !stop && (self.x - self.x_end).abs() < tol && (self.xd - self.x_end).abs() < tol {
                 let theta = (self.x_end - self.x_old) / self.h_old;
                 let theta1 = T::one() - theta;
                 let y_out = self.compute_y_out(theta, theta1);
+                stop = self.f.solout(self.x_end, &y_out, dy);
                 self.results.push(self.x_end, y_out);
                 self.advance_xd();
             }
         } else {
-            self.results.push(self.x, y_next)
+            stop = self.f.solout(self.x, &y_next, dy);
+            self.results.push(self.x, y_next);
         }
 
         // Update the continuous output model if one is present
         if let Some(output) = continuous_output_model.as_deref_mut() {
             output.add_interval(self.x, self.rcont.to_vec(), self.h_old);
         }
+
+        stop
     }
 
     /// Moves to the next dense output point. Computed from the index since repeatedly adding `dx`

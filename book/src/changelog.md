@@ -1,5 +1,7 @@
 # Changelog
 
+- Unreleased
+    - Fix `solout` with the dense output of Dopri5 and Dop853. It is now called at every output point with the matching values of `x` and `y`, and the integration stops at the first point for which it returns true. The initial point is no longer checked.
 - 0.6.3
     - Fix incorrect Dop853 results for systems that depend on the independent variable.
     - Fix dense output of Dopri5 and Dop853 omitting the last point, or returning a wrong value there when `dx` spans several integration steps.
