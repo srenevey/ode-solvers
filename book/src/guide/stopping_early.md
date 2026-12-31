@@ -37,15 +37,12 @@ It prints `The ball hits the ground at t = 1.43 s`. The exact value is 1.4278 s.
 
 ## Where the integration stops
 
-`solout` doesn't locate the event exactly: the integration stops at the first point checked after it. Which points are checked depends on the method and the output type:
+`solout` doesn't locate the event exactly: the integration stops at the first point checked after it, which is also the last point of the results. With the dense output of `Dopri5` and `Dop853`, `solout` is called at every output point, so `dx` sets how close to the event the integration stops. Otherwise, it is called after every integration step.
 
-| Method   | Output | Points checked         |
-| -------- | ------ | ---------------------- |
-| `Rk4`    |        | Every step             |
-| `Dopri5` | Dense  | Every output point     |
-| `Dopri5` | Sparse | Every integration step |
-| `Dop853` | Any    | Every integration step |
+With the sparse and continuous outputs, a step of an adaptive method can be large and end well past the event. If that matters, use the dense output or limit the step size with the `h_max` argument of `from_param`.
 
-With an adaptive method, an integration step can be much larger than `dx`, so the results may extend well past the event. With the dense output of `Dop853`, they may then contain several points for which the condition is already true. If that matters, use the dense output of `Dopri5` with a small `dx`, limit the step size with the `h_max` argument of `from_param`, or discard the extra points.
+The initial point is not checked, so an integration can start from a state for which the condition is already true.
+
+> In version 0.6.3 and earlier, the dense output of `Dop853` only checks the condition once per integration step, so the results can contain points past the event. With the dense output of `Dopri5`, the `x` passed to `solout` is one `dx` ahead of `y`, and the initial point is checked.
 
 The [bouncing ball](https://github.com/srenevey/ode-solvers/blob/main/examples/bouncing_ball.rs) example shows how to restart the integration after each event and combine the results.
